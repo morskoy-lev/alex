@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Psymarine — Health Coaching для моряков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0a1628;
+  --deep: #0d1f3c;
+  --ocean: #0e3460;
+  --wave: #1a5c8a;
+  --foam: #4a9ebe;
+  --sky: #8fcfdf;
+  --light: #e8f4f8;
+  --white: #f5fafc;
+  --accent: #e8a44a;
+  --accent2: #f0c060;
+}
+
+html, body {
+  height: 100%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: 'Instrument Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Animated ocean background */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 120%, var(--ocean) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, var(--wave) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 30% at 80% 90%, #0b2a50 0%, transparent 50%),
+    linear-gradient(175deg, var(--navy) 0%, var(--deep) 40%, var(--ocean) 100%);
+  animation: bgShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.85; transform: scale(1.04); }
+}
+
+/* Horizon line */
+.horizon {
+  position: fixed;
+  bottom: 35%;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--wave), var(--foam), var(--wave), transparent);
+  opacity: 0.25;
+  z-index: 1;
+}
+
+/* Stars / particles */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+  opacity: var(--o, 0.4);
+}
+
+@keyframes twinkle {
+  from { opacity: var(--o, 0.3); transform: scale(1); }
+  to { opacity: calc(var(--o, 0.3) * 2); transform: scale(1.4); }
+}
+
+/* Ship silhouette */
+.ship {
+  position: fixed;
+  bottom: 35%;
+  left: 50%;
+  transform: translateX(-50%) translateY(30%);
+  width: 320px;
+  opacity: 0.07;
+  z-index: 1;
+  animation: drift 20s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform: translateX(calc(-50% - 20px)) translateY(30%) rotate(-0.5deg); }
+  to   { transform: translateX(calc(-50% + 20px)) translateY(32%) rotate(0.5deg); }
+}
+
+/* Wave lines */
+.waves {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 35%;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.wave {
+  position: absolute;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: waveMove var(--speed, 8s) linear infinite;
+  opacity: var(--wo, 0.06);
+}
+
+.wave svg { width: 100%; height: 100%; }
+
+@keyframes waveMove {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Content */
+.content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 2rem;
+  max-width: 680px;
+  animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.badge {
+  display: inline-block;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(232, 164, 74, 0.3);
+  padding: 0.4em 1em;
+  border-radius: 2em;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 1.2s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 0.3em;
+  animation: fadeUp 1.2s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.name span {
+  display: block;
+  color: var(--sky);
+}
+
+.tagline {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: rgba(232, 244, 248, 0.6);
+  font-style: italic;
+  margin-bottom: 3rem;
+  line-height: 1.5;
+  animation: fadeUp 1.2s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 0 auto 3rem;
+  animation: fadeUp 1.2s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.coming {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  margin-bottom: 1rem;
+  animation: fadeUp 1.2s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.desc {
+  font-size: 1rem;
+  color: rgba(232, 244, 248, 0.45);
+  line-height: 1.7;
+  max-width: 420px;
+  margin: 0 auto;
+  animation: fadeUp 1.2s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Coordinates decoration */
+.coords {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: rgba(143, 207, 223, 0.25);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+/* Compass rose */
+.compass {
+  position: fixed;
+  top: 2rem;
+  right: 2.5rem;
+  width: 50px;
+  height: 50px;
+  opacity: 0.15;
+  z-index: 10;
+  animation: compassSpin 30s linear infinite;
+}
+
+@keyframes compassSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="horizon"></div>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Ship silhouette SVG -->
+<svg class="ship" viewBox="0 0 400 120" fill="white" xmlns="http://www.w3.org/2000/svg">
+  <rect x="160" y="20" width="4" height="60"/>
+  <polygon points="164,22 164,55 210,55"/>
+  <rect x="200" y="30" width="3" height="50"/>
+  <polygon points="203,32 203,60 230,60"/>
+  <path d="M20 80 Q200 65 380 80 L370 100 Q200 90 30 100 Z"/>
+  <rect x="120" y="65" width="160" height="18" rx="3"/>
+  <rect x="140" y="55" width="40" height="12" rx="2"/>
+  <rect x="220" y="58" width="35" height="10" rx="2"/>
+</svg>
+
+<!-- Waves -->
+<div class="waves">
+  <div class="wave" style="--speed:14s; --wo:0.05;">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path d="M0,80 C180,120 360,40 540,80 C720,120 900,40 1080,80 C1260,120 1440,60 1440,80 L1440,200 L0,200Z" fill="white"/>
+    </svg>
+  </div>
+  <div class="wave" style="--speed:9s; --wo:0.04; bottom: -10px;">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path d="M0,100 C240,60 480,140 720,100 C960,60 1200,140 1440,100 L1440,200 L0,200Z" fill="white"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Compass -->
+<svg class="compass" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="50" r="48" stroke="white" stroke-width="1.5"/>
+  <circle cx="50" cy="50" r="38" stroke="white" stroke-width="0.5" stroke-dasharray="3 4"/>
+  <polygon points="50,8 53,50 50,92 47,50" fill="white"/>
+  <polygon points="8,50 50,47 92,50 50,53" fill="white" opacity="0.5"/>
+  <circle cx="50" cy="50" r="4" fill="white"/>
+  <text x="50" y="6" text-anchor="middle" font-size="8" fill="white" font-family="sans-serif">N</text>
+</svg>
+
+<!-- Main content -->
+<main class="content">
+  <div class="badge">alex.psymarine.com</div>
+
+  <h1 class="name">
+    Health<br>
+    <span>Coaching</span>
+  </h1>
+
+  <p class="tagline">Психосоматика и здоровье для людей моря</p>
+
+  <div class="divider"></div>
+
+  <p class="coming">Скоро открытие</p>
+
+  <p class="desc">Сайт находится в разработке.<br>Скоро здесь появится больше информации.</p>
+</main>
+
+<div class="coords">46°29'N &nbsp;·&nbsp; 30°44'E &nbsp;·&nbsp; ODESSA</div>
+
+<script>
+// Generate stars
+const container = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*65}%;
+    left:${Math.random()*100}%;
+    --d:${2 + Math.random()*4}s;
+    --o:${0.2 + Math.random()*0.5};
+    animation-delay:${Math.random()*5}s;
+  `;
+  container.appendChild(s);
+}
+</script>
+</body>
+</html>
